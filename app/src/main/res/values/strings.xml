@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Characters</string>
+    <string name="no_characters_found">No characters found, </string>
+    <string name="error">Error: %1$s</string>
+    <string name="details">Details</string>
+    <string name="characters">Characters</string>
+    <string name="character_not_found">Character not found</string>
+    <string name="search_characters">Search characters</string>
+    <string name="no_connection_cached_data_swipe_down_to_refresh">No connection — cached data, swipe down to refresh</string>
+    <string name="check_your_internet_connection">Please check your internet connection and pull to refresh.</string>
+</resources>
