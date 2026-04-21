@@ -5,11 +5,9 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -22,11 +20,11 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.example.characters.domain.model.Character
+import com.example.characters.ui.theme.Dimens
 
 @Composable
 fun CharacterItem(
@@ -35,15 +33,25 @@ fun CharacterItem(
 ) {
     Box(
         modifier = Modifier
-            .padding(bottom = 6.dp)
-            .shadow(8.dp, RoundedCornerShape(10.dp))
-            .background(Color.LightGray, RoundedCornerShape(10.dp))
+            .padding(
+                top = Dimens.SmallPadding,
+                start = Dimens.SmallPadding,
+                end = Dimens.SmallPadding
+            )
+            .shadow(
+                elevation = Dimens.SmallElevation,
+                shape = RoundedCornerShape(Dimens.SmallCornerShape)
+            )
+            .background(
+                color = Color.LightGray,
+                shape = RoundedCornerShape(Dimens.SmallCornerShape)
+            )
             .clickable { onItemClick(character) }
     ) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp),
+                .padding(Dimens.LargePadding),
             verticalAlignment = Alignment.CenterVertically
         ) {
             AsyncImage(
@@ -54,11 +62,13 @@ fun CharacterItem(
                 contentScale = ContentScale.Crop,
                 contentDescription = character.name,
                 modifier = Modifier
-                    .size(64.dp)
+                    .size(Dimens.SmallImageSize)
                     .clip(CircleShape)
             )
-            Spacer(modifier = Modifier.width(8.dp))
-            Column {
+
+            Column(
+                modifier = Modifier.padding(start = Dimens.SmallPadding)
+            ) {
                 Text(
                     text = character.name,
                     style = MaterialTheme.typography.titleMedium

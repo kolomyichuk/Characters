@@ -1,9 +1,7 @@
-package com.example.characters.ui.screens.detailcharacter
+package com.example.characters.ui.screens.detail
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -17,11 +15,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.example.characters.domain.model.Character
+import com.example.characters.ui.theme.Dimens
 
 @Composable
 fun CharacterInfo(
@@ -30,7 +28,7 @@ fun CharacterInfo(
 ) {
     Column(
         modifier = modifier
-            .padding(16.dp)
+            .padding(Dimens.LargePadding)
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top
@@ -43,16 +41,30 @@ fun CharacterInfo(
             contentScale = ContentScale.Crop,
             contentDescription = character.name,
             modifier = Modifier
-                .size(200.dp)
+                .size(Dimens.LargeImageSize)
                 .clip(CircleShape)
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text(text = "Name: ${character.name}", style = MaterialTheme.typography.titleLarge)
-        Text(text = "Status: ${character.status}", style = MaterialTheme.typography.bodyLarge)
-        Text(text = "Species: ${character.species}", style = MaterialTheme.typography.bodyLarge)
-        Text(text = "Type: ${character.type}", style = MaterialTheme.typography.bodyLarge)
-        Text(text = "Gender: ${character.gender}", style = MaterialTheme.typography.bodyLarge)
+        Text(
+            text = "Name: ${character.name}",
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.padding(top = Dimens.LargePadding)
+        )
+        Text(
+            text = "Status: ${character.status}",
+            style = MaterialTheme.typography.bodyLarge
+        )
+        Text(
+            text = "Species: ${character.species}",
+            style = MaterialTheme.typography.bodyLarge
+        )
+        Text(
+            text = "Type: ${character.type}",
+            style = MaterialTheme.typography.bodyLarge
+        )
+        Text(
+            text = "Gender: ${character.gender}",
+            style = MaterialTheme.typography.bodyLarge
+        )
     }
 }

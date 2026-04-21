@@ -8,9 +8,10 @@ interface CharactersApi {
 
     @GET("character")
     suspend fun getCharacters(
-        @Query("page") page: Int? = null,
+        @Query("page") page: Int,
         @Query("name") name: String? = null,
-        @Query("gender") gender: String? = null
+        @Query("status") status: String? = null,
+        @Query("gender") gender: String? = null,
     ): CharactersDto
 
 }

@@ -10,21 +10,22 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import com.example.characters.ui.screens.characters.CharactersFilter
-import com.example.characters.ui.screens.characters.CharactersFilterMenu
+import androidx.compose.ui.graphics.vector.ImageVector
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TopBarApp(
     title: String,
+    showBackButton: Boolean,
     onBackClick: (() -> Unit)? = null,
-    showCharactersFilterMenu: Boolean = false,
-    onFilterSelected: ((CharactersFilter) -> Unit)? = null,
-    currentFilter: CharactersFilter = CharactersFilter.ALL
+    action: TopBarAction? = null,
 ) {
     CenterAlignedTopAppBar(
         title = {
-            Text(text = title, maxLines = 1)
+            Text(
+                text = title,
+                maxLines = 1
+            )
         },
         colors = TopAppBarColors(
             containerColor = Color.LightGray,
@@ -35,9 +36,9 @@ fun TopBarApp(
             subtitleContentColor = Color.Black
         ),
         navigationIcon = {
-            onBackClick?.let {
+            if (showBackButton && onBackClick != null) {
                 IconButton(
-                    onClick = it
+                    onClick = onBackClick
                 ) {
                     Icon(
                         imageVector = Icons.Filled.ArrowBackIosNew,
@@ -47,12 +48,23 @@ fun TopBarApp(
             }
         },
         actions = {
-            if (showCharactersFilterMenu) {
-                CharactersFilterMenu(
-                    currentFilter = currentFilter,
-                    onFilterSelected = onFilterSelected
-                )
+            action?.let {
+                IconButton(
+                    onClick = {
+                        action.onClick()
+                    }
+                ) {
+                    Icon(
+                        imageVector = action.image,
+                        contentDescription = null,
+                    )
+                }
             }
         }
     )
 }
+
+data class TopBarAction(
+    val image: ImageVector,
+    val onClick: () -> Unit,
+)

@@ -1,171 +1,180 @@
+@file:OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
+
 package com.example.characters.ui.screens.characters
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.characters.core.resource.ResourceProvider
+import com.example.characters.core.result.Result
+import com.example.characters.domain.errors.DomainError
 import com.example.characters.domain.repository.CharactersRepository
+import com.example.characters.ui.screens.ext.toUiMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.Dispatchers
+import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
 import javax.inject.Inject
 
 @HiltViewModel
 class CharactersViewModel @Inject constructor(
-    private val repository: CharactersRepository
+    private val repository: CharactersRepository,
+    private val resourceProvider: ResourceProvider
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow<CharactersUiState>(CharactersUiState.Loading)
-    val uiState: StateFlow<CharactersUiState> = _uiState.asStateFlow()
+    private val _state = MutableStateFlow(CharactersUiState())
+    val state: StateFlow<CharactersUiState> = _state.asStateFlow()
 
-    private var currentPage = 1
-    private var totalPages = Int.MAX_VALUE
-    private var isLoadingPage = false
+    private val refreshTrigger = MutableStateFlow(0)
 
     init {
-        loadCharacters()
+        observeCharacters()
     }
 
-    fun processIntent(intent: CharactersIntent) {
+    fun onIntent(intent: CharactersIntent) {
         when (intent) {
-            is CharactersIntent.LoadCharacters -> loadCharacters()
-            is CharactersIntent.Search -> searchCharacters(intent.name)
-            is CharactersIntent.ResetSearch -> resetSearch()
-            is CharactersIntent.ChangeFilter -> changeFilter(intent.filter)
-        }
-    }
+            is CharactersIntent.LoadNextPage -> {
+                if (_state.value.isLastPage) return
 
-    private fun changeFilter(filter: CharactersFilter) {
-        val currentFilter = (_uiState.value as? CharactersUiState.Success)?.currentFilter
-        if (currentFilter == filter) return
-
-        _uiState.value = CharactersUiState.Loading
-
-        if (filter == CharactersFilter.ALL) {
-            currentPage = 1
-            totalPages = Int.MAX_VALUE
-            loadCharacters()
-            return
-        }
-
-        viewModelScope.launch(Dispatchers.IO) {
-            runCatching {
-                repository.getCharactersByGender(filter.name.lowercase())
-            }.onSuccess { response ->
-                val characters = response.results
-                _uiState.value = if (characters.isEmpty()) {
-                    CharactersUiState.Empty
-                } else {
-                    CharactersUiState.Success(
-                        characters = characters,
-                        shouldLoadMore = false,
-                        currentFilter = filter,
-                        isCached = false
+                _state.update {
+                    it.copy(
+                        queryParams = it.queryParams.copy(
+                            page = it.queryParams.page + 1
+                        )
                     )
                 }
-            }.onFailure {
-                loadCachedCharacters(filter = filter)
             }
-        }
-    }
 
-    private fun searchCharacters(name: String) {
-        if (name.isBlank()) return
-
-        viewModelScope.launch(Dispatchers.IO) {
-            runCatching {
-                repository.searchCharactersByName(name)
-            }.onSuccess { response ->
-                val characters = response.results
-                _uiState.value = if (characters.isEmpty()) {
-                    CharactersUiState.Empty
-                } else {
-                    CharactersUiState.Success(
-                        characters = characters,
-                        shouldLoadMore = false,
-                        isCached = false
+            is CharactersIntent.SearchChanged -> {
+                _state.update {
+                    it.copy(
+                        characters = persistentListOf(),
+                        queryParams = it.queryParams.copy(
+                            searchQuery = intent.query,
+                            page = 1
+                        )
                     )
                 }
-            }.onFailure {
-                loadCachedCharacters(
-                    nameQuery = name
-                )
             }
-        }
-    }
 
-    private fun loadCharacters() {
-        if (isLoadingPage || currentPage > totalPages) return
-
-        viewModelScope.launch(Dispatchers.IO) {
-            isLoadingPage = true
-
-            val currentCharacters =
-                (_uiState.value as? CharactersUiState.Success)?.characters ?: emptyList()
-
-            runCatching {
-                repository.getCharactersPage(currentPage)
-            }.onSuccess { response ->
-                totalPages = response.info.pages
-                currentPage++
-
-                val updatedList = currentCharacters + response.results
-
-                _uiState.value = if (updatedList.isEmpty()) {
-                    CharactersUiState.Empty
-                } else {
-                    CharactersUiState.Success(
-                        characters = updatedList,
-                        shouldLoadMore = currentPage <= totalPages,
-                        isCached = false
+            is CharactersIntent.ChangeStatus -> {
+                _state.update {
+                    it.copy(
+                        characters = persistentListOf(),
+                        queryParams = it.queryParams.copy(
+                            status = intent.status
+                        )
                     )
                 }
-            }.onFailure {
-                loadCachedCharacters()
             }
 
-            isLoadingPage = false
-        }
-    }
-
-    private suspend fun loadCachedCharacters(
-        filter: CharactersFilter = CharactersFilter.ALL,
-        nameQuery: String? = null
-    ) {
-        val cached = repository.getCachedCharacters().let { list ->
-            when {
-                nameQuery != null -> {
-                    list.filter { it.name.contains(nameQuery, ignoreCase = true) }
+            is CharactersIntent.ChangeGender -> {
+                _state.update {
+                    it.copy(
+                        characters = persistentListOf(),
+                        queryParams = it.queryParams.copy(
+                            gender = intent.gender
+                        )
+                    )
                 }
-
-                filter != CharactersFilter.ALL -> {
-                    list.filter { it.gender.equals(filter.name, ignoreCase = true) }
-                }
-
-                else -> list
             }
-        }
 
-        if (cached.isNotEmpty()) {
-            val currentFilter = (_uiState.value as? CharactersUiState
-            .Success)?.currentFilter ?: filter
+            is CharactersIntent.Refresh -> {
+                _state.update {
+                    it.copy(
+                        isRefreshing = true,
+                        queryParams = it.queryParams.copy(
+                            page = 1
+                        )
+                    )
+                }
+                refreshTrigger.update { it + 1 }
+            }
 
-            _uiState.value = CharactersUiState.Success(
-                characters = cached,
-                shouldLoadMore = false,
-                currentFilter = currentFilter,
-                isCached = true
-            )
-        } else {
-            _uiState.value = CharactersUiState.Empty
+            is CharactersIntent.ShowFilters -> _state.update { it.copy(isFilterVisible = true) }
+            is CharactersIntent.HideFilters -> _state.update { it.copy(isFilterVisible = false) }
         }
     }
 
-    private fun resetSearch() {
-        currentPage = 1
-        totalPages = Int.MAX_VALUE
-        _uiState.value = CharactersUiState.Loading
-        loadCharacters()
+    private fun observeCharacters() {
+        combine(
+            _state.map { it.queryParams }.distinctUntilChanged(),
+            refreshTrigger
+        ) { params, _ -> params }
+            .debounce(timeoutMillis = 700)
+            .flatMapLatest { params ->
+                flow {
+                    val isFirstPage = params.page == 1
+                    _state.update {
+                        it.copy(
+                            isRefreshing = false,
+                            isInitialLoading = isFirstPage,
+                            isPaginationLoading = !isFirstPage,
+                            errorMessage = null,
+                            isEmpty = false
+                        )
+                    }
+
+                    val result = repository.getCharacters(
+                        page = params.page,
+                        name = params.searchQuery,
+                        status = params.status?.value,
+                        gender = params.gender?.value
+                    )
+
+                    emit(params.page to result)
+                }
+            }.onEach { (page, result) ->
+                when (result) {
+                    is Result.Success -> {
+                        val newData = result.data
+
+                        _state.update {
+                            val updatedList = if (page == 1) newData.results
+                            else it.characters + newData.results
+                            it.copy(
+                                characters = updatedList.toImmutableList(),
+                                isInitialLoading = false,
+                                isPaginationLoading = false,
+                                isLastPage = newData.info.next == null,
+                                isCached = newData.isCached
+                            )
+                        }
+                    }
+
+                    is Result.Error -> {
+                        if (result.error == DomainError.Network.NOT_FOUND) {
+                            _state.update {
+                                it.copy(
+                                    isInitialLoading = false,
+                                    isPaginationLoading = false,
+                                    isEmpty = true
+                                )
+                            }
+                        } else {
+                            _state.update {
+                                it.copy(
+                                    isInitialLoading = false,
+                                    isPaginationLoading = false,
+                                    errorMessage = result.error.toUiMessage(resourceProvider)
+                                )
+                            }
+                        }
+                    }
+                }
+            }.launchIn(viewModelScope)
     }
+
 }

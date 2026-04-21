@@ -1,4 +1,4 @@
-package com.example.characters.di
+package com.example.characters.data.network.di
 
 import com.example.characters.BuildConfig
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
@@ -11,6 +11,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
+import java.util.concurrent.TimeUnit
 import javax.inject.Singleton
 
 @Module
@@ -29,6 +30,8 @@ object NetworkModule {
         }
 
         return OkHttpClient.Builder()
+            .connectTimeout(5, TimeUnit.SECONDS)
+            .readTimeout(5, TimeUnit.SECONDS)
             .addInterceptor(logging)
             .build()
     }
@@ -43,4 +46,5 @@ object NetworkModule {
             .addConverterFactory(Json.asConverterFactory(contentType))
             .build()
     }
+
 }

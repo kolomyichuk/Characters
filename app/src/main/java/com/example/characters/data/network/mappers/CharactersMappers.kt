@@ -29,15 +29,13 @@ fun CharacterDto.toDomain(): Character {
 fun CharactersDto.toDomain(): Characters {
     return Characters(
         info = infoDto.toDomain(),
+        isCached = false,
         results = results.map { it.toDomain() }
     )
 }
 
 fun InfoDto.toDomain(): Info {
     return Info(
-        count = count,
-        pages = pages,
-        prev = prev,
         next = next
     )
 }

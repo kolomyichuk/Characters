@@ -11,6 +11,6 @@ sealed interface Screen : NavKey{
     data object Characters : Screen
 
     @Serializable
-    data class DetailCharacter(@Contextual val character: Character) : Screen
+    data class Detail(@Contextual val character: Character) : Screen
 
 }

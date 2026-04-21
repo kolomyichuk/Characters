@@ -1,4 +1,4 @@
-package com.example.characters.di
+package com.example.characters.data.room.di
 
 import android.content.Context
 import androidx.room.Room
