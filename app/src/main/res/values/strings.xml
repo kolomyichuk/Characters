@@ -1,11 +1,29 @@
 <resources>
     <string name="app_name">Characters</string>
-    <string name="no_characters_found">No characters found, </string>
-    <string name="error">Error: %1$s</string>
-    <string name="details">Details</string>
+    <string name="no_internet_connection">No internet connection. Please check your network settings.</string>
+    <string name="request_timed_out">The request timed out. Please try again later.</string>
+    <string name="server_error">Server error occurred. Please try again later.</string>
+    <string name="too_many_requests">Too many requests. Please wait and try again.</string>
+    <string name="unauthorized_access">Unauthorized access. Please check your credentials.</string>
+    <string name="requested_resource_not_found">Requested resource not found.</string>
+    <string name="access_forbidden">Access forbidden. You don\'t have permission to access this resource.</string>
+    <string name="unknown_error">An unknown error occurred. Please try again later.</string>
+    <string name="bad_request">Bad request. Please check your input and try again.</string>
+    <string name="data_processing_error">Data processing error. Please try again later.</string>
+    <string name="the_request_is_too_large">The request is too large. Please reduce the size and try again.</string>
     <string name="characters">Characters</string>
-    <string name="character_not_found">Character not found</string>
-    <string name="search_characters">Search characters</string>
-    <string name="no_connection_cached_data_swipe_down_to_refresh">No connection — cached data, swipe down to refresh</string>
-    <string name="check_your_internet_connection">Please check your internet connection and pull to refresh.</string>
+    <string name="not_characters_found">Not characters found</string>
+    <string name="details">Details</string>
+    <string name="retry">Retry</string>
+    <string name="search_characters">Search Characters</string>
+    <string name="dead">Dead</string>
+    <string name="alive">Alive</string>
+    <string name="status">Status</string>
+    <string name="filters">Filters</string>
+    <string name="male">Male</string>
+    <string name="female">Female</string>
+    <string name="all">All</string>
+    <string name="gender">Gender</string>
+    <string name="serialization_error">Serialization error</string>
+    <string name="data_is_from_cache">No connection, data is from cache, swipe down to refresh</string>
 </resources>

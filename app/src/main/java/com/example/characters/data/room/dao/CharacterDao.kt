@@ -10,9 +10,9 @@ import com.example.characters.data.room.entity.CharacterEntity
 interface CharacterDao {
 
     @Query("SELECT * FROM characters")
-    suspend fun getAll(): List<CharacterEntity>
+    suspend fun getCachedCharacters(): List<CharacterEntity>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertAll(characters: List<CharacterEntity>)
+    suspend fun cacheCharacters(characters: List<CharacterEntity>)
 
 }

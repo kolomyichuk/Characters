@@ -13,22 +13,26 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.characters.R
+import com.example.characters.ui.theme.Dimens
 
 @Composable
 fun CachedBanner() {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = 8.dp)
+            .padding(
+                top = Dimens.SmallPadding,
+                start = Dimens.SmallPadding,
+                end = Dimens.SmallPadding
+            )
             .height(30.dp)
             .background(color = Color.Yellow, shape = RoundedCornerShape(10.dp))
     ) {
         Text(
-            text = stringResource(R.string.no_connection_cached_data_swipe_down_to_refresh),
+            text = stringResource(R.string.data_is_from_cache),
             color = Color.DarkGray,
-            fontSize = 14.sp,
+            fontSize = Dimens.SmallTextSize,
             modifier = Modifier.align(Alignment.Center)
         )
     }

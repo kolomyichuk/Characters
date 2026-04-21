@@ -1,4 +1,4 @@
-package com.example.characters.di
+package com.example.characters.data.di
 
 import com.example.characters.data.network.api.CharactersApi
 import com.example.characters.data.repository.CharactersRepositoryImpl
@@ -32,4 +32,5 @@ object CharactersModule {
             dao = dao
         )
     }
+
 }
